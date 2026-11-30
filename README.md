@@ -5,7 +5,7 @@ A dependency-free CLI to find GitHub repositories by **stars**, **name**, and **
 Requires Node.js 18+ (uses the built-in `fetch`).
 
 ```bash
-git clone https://github.com/truongnat/gh-star.git
+git clone https://github.com/2tsoftwareapp/gh-star.git
 cd gh-star
 chmod +x gh-star.mjs
 ln -sf "$PWD/gh-star.mjs" ~/.local/bin/gh-star   # optional: run it from anywhere
