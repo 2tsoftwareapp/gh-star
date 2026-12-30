@@ -138,3 +138,10 @@ aside li b { white-space: nowrap; font-weight: 600; }
   .rank, .spark { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* GitHub Pages build only: the optional token panel. */
+#token { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+.token-panel { max-width: 1140px; margin: 0 auto 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.token-panel input { flex: 1; min-width: 200px; }
+.token-panel small { flex-basis: 100%; }
+@media (max-width: 1180px) { .token-panel { margin-inline: 20px; } }
