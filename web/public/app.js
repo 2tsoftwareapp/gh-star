@@ -17,6 +17,7 @@ const el = (tag, className, text) => {
 const setText = (node, text) => {
   if (node.textContent !== String(text)) node.textContent = text
 }
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const safeUrl = (url) => (/^https:\/\//.test(url ?? '') ? url : '#')
 
 let source = null
@@ -312,6 +313,7 @@ function paintRow(row) {
     row.node.classList.remove('flash-up', 'flash-down')
     void row.node.offsetWidth // restart the animation
     row.node.classList.add(repo.stars > row.shown ? 'flash-up' : 'flash-down')
+    if (repo.stars > row.shown) burst(row.stars)
   }
   row.shown = repo.stars
 
@@ -320,6 +322,27 @@ function paintRow(row) {
   const span = Math.max(...h) - min
   row.line.setAttribute('points', h.map((v, i) => `${(i / (h.length - 1)) * 100},${span ? 25 - ((v - min) / span) * 22 : 14}`).join(' '))
   setText(row.title, `Stars while watching: ${nf.format(s.first)} → ${nf.format(s.last)}`)
+}
+
+// A little celebration next to a star count that just went up.
+const BURSTS = { crazy: ['⚡', '💥', '🔥'], beautiful: ['✨', '✦'], cute: ['💖', '🌸', '⭐'] }
+
+function burst(anchor) {
+  const icons = BURSTS[document.documentElement.dataset.style]
+  if (!icons || reducedMotion()) return
+  const box = anchor.getBoundingClientRect()
+  if (box.bottom < 0 || box.top > innerHeight) return
+  for (let i = 0; i < 4; i++) {
+    const bit = el('span', 'burst', icons[i % icons.length])
+    bit.style.left = `${box.left + box.width / 2}px`
+    bit.style.top = `${box.top}px`
+    document.body.append(bit)
+    const dx = (Math.random() - .5) * 90
+    bit.animate(
+      [{ transform: 'scale(.4)', opacity: 1 }, { transform: `translate(${dx}px, ${-30 - Math.random() * 45}px) scale(1.2) rotate(${dx}deg)`, opacity: 0 }],
+      { duration: 900, easing: 'ease-out' },
+    ).onfinish = () => bit.remove()
+  }
 }
 
 function onSnapshot(data) {
@@ -398,12 +421,10 @@ const isDark = () => (document.documentElement.dataset.theme
   ? document.documentElement.dataset.theme === 'dark'
   : matchMedia('(prefers-color-scheme: dark)').matches)
 
-// Day/night switch: the new theme opens as a circle growing out of the button.
-$('theme').onclick = () => {
-  const next = isDark() ? 'light' : 'dark'
-  const swap = () => (document.documentElement.dataset.theme = localStorage.theme = next)
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap()
-  const box = $('theme').getBoundingClientRect()
+// Swaps the look of the page, opening the new one as a circle from the button.
+function reveal(button, swap) {
+  if (!document.startViewTransition || reducedMotion()) return swap()
+  const box = button.getBoundingClientRect()
   const x = box.left + box.width / 2
   const y = box.top + box.height / 2
   const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
@@ -412,9 +433,26 @@ $('theme').onclick = () => {
       { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
       { duration: 600, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' },
     )
-  }).catch(() => {}) // a skipped transition has already swapped the theme
+  }).catch(() => {}) // a skipped transition has already swapped
+}
+
+$('theme').onclick = () => {
+  const next = isDark() ? 'light' : 'dark'
+  reveal($('theme'), () => (document.documentElement.dataset.theme = localStorage.theme = next))
 }
 if (localStorage.theme) document.documentElement.dataset.theme = localStorage.theme
+
+const looks = [...document.querySelectorAll('[data-look]')]
+function setLook(name) {
+  const look = looks.some((b) => b.dataset.look === name) ? name : 'classic'
+  document.documentElement.dataset.style = look
+  looks.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.look === look)))
+  return look
+}
+looks.forEach((button) => {
+  button.onclick = () => reveal(button, () => (localStorage.style = setLook(button.dataset.look)))
+})
+setLook(localStorage.style)
 
 // A hidden tab holds no stream, so it costs no API budget.
 document.addEventListener('visibilitychange', () => {

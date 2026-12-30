@@ -133,7 +133,7 @@ gh-star --stars ">50000" --format md --out /tmp/top.md
 
 ## Web dashboard
 
-A live view of the same search: star counts per range, a ranked repository list that updates in place, sparklines, top movers and an activity feed.
+A live view of the same search: star counts per range, a ranked repository list that updates in place, sparklines, top movers and an activity feed. Pick a style (Classic, Crazy, Beautiful or Cute), each with day and night colours.
 
 ```bash
 GITHUB_TOKEN=<your token> node web/server.mjs   # then open http://localhost:4173

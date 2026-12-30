@@ -23,6 +23,7 @@ const STATIC = {
   '/': ['index.html', 'text/html'],
   '/app.js': ['app.js', 'text/javascript'],
   '/styles.css': ['styles.css', 'text/css'],
+  '/themes.css': ['themes.css', 'text/css'],
 }
 
 export function parseFilters(params) {

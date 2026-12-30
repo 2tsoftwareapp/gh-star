@@ -122,9 +122,9 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
 @keyframes up { from { background: color-mix(in srgb, var(--up) 22%, var(--surface)); } }
 @keyframes down { from { background: color-mix(in srgb, var(--down) 22%, var(--surface)); } }
 
-aside { position: sticky; top: 14px; display: grid; gap: 14px; }
+aside { position: sticky; top: 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 aside li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 13px; }
-aside li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+aside li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 aside li b { white-space: nowrap; font-weight: 600; }
 .empty { text-align: center; color: var(--muted); padding: 30px; }
 .pager { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 10px 0 30px; }
