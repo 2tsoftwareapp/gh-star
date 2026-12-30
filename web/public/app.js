@@ -20,7 +20,6 @@ const setText = (node, text) => {
 const safeUrl = (url) => (/^https:\/\//.test(url ?? '') ? url : '#')
 
 let source = null
-let paused = false
 let page = 1
 let checkedAt = 0
 const rows = new Map() // full_name -> row on screen
@@ -168,7 +167,6 @@ function connection(state, label) {
 function connect() {
   source?.close()
   source = null
-  if (paused) return connection('paused', 'Paused')
   if (document.hidden) return
   connection('wait', 'Connecting…')
   source = new EventSource(`/api/stream?${params()}`)
@@ -393,16 +391,25 @@ function tickClock() {
 }
 setInterval(tickClock, 1000)
 
-$('pause').onclick = () => {
-  paused = !paused
-  setText($('pause'), paused ? 'Resume' : 'Pause')
-  connect()
-}
+const isDark = () => (document.documentElement.dataset.theme
+  ? document.documentElement.dataset.theme === 'dark'
+  : matchMedia('(prefers-color-scheme: dark)').matches)
+
+// Day/night switch: the new theme opens as a circle growing out of the button.
 $('theme').onclick = () => {
-  const dark = document.documentElement.dataset.theme
-    ? document.documentElement.dataset.theme === 'dark'
-    : matchMedia('(prefers-color-scheme: dark)').matches
-  document.documentElement.dataset.theme = localStorage.theme = dark ? 'light' : 'dark'
+  const next = isDark() ? 'light' : 'dark'
+  const swap = () => (document.documentElement.dataset.theme = localStorage.theme = next)
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap()
+  const box = $('theme').getBoundingClientRect()
+  const x = box.left + box.width / 2
+  const y = box.top + box.height / 2
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+  document.startViewTransition(swap).ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 600, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' },
+    )
+  }).catch(() => {}) // a skipped transition has already swapped the theme
 }
 if (localStorage.theme) document.documentElement.dataset.theme = localStorage.theme
 

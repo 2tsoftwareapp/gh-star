@@ -2,18 +2,21 @@
   color-scheme: light;
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
   --grid: #e1e0d9; --line: rgba(11, 11, 11, .1); --accent: #2a78d6; --up: #006300; --down: #b42727; --star: #b97800;
+  --sun: 0; --moon: 1;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --page: #0d0d0d; --surface: #1a1a19; --ink: #fff; --ink-2: #c3c2b7; --muted: #898781;
     --grid: #2c2c2a; --line: rgba(255, 255, 255, .1); --accent: #3987e5; --up: #0ca30c; --down: #e66767; --star: #eda100;
+    --sun: 1; --moon: 0;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --page: #0d0d0d; --surface: #1a1a19; --ink: #fff; --ink-2: #c3c2b7; --muted: #898781;
   --grid: #2c2c2a; --line: rgba(255, 255, 255, .1); --accent: #3987e5; --up: #0ca30c; --down: #e66767; --star: #eda100;
+  --sun: 1; --moon: 0;
 }
 
 * { box-sizing: border-box; }
@@ -43,6 +46,14 @@ button:disabled { opacity: .4; cursor: default; }
 .pill { margin: 0; display: flex; align-items: center; gap: 7px; color: var(--ink-2); font-size: 13px; }
 .pill::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
 .pill[data-state="live"]::before { background: #0ca30c; animation: pulse 2s infinite; }
+#theme { position: relative; width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+#theme svg {
+  position: absolute; inset: 9px; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round; transition: transform .5s, opacity .3s;
+}
+#theme .sun { color: var(--star); opacity: var(--sun); transform: rotate(calc((1 - var(--sun)) * -90deg)) scale(calc(.4 + var(--sun) * .6)); }
+#theme .moon { color: var(--accent); opacity: var(--moon); transform: rotate(calc((1 - var(--moon)) * 90deg)) scale(calc(.4 + var(--moon) * .6)); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 .pill[data-state="wait"]::before { background: #fab219; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 5px rgba(12, 163, 12, .18); } }
 
