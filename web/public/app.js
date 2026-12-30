@@ -325,7 +325,7 @@ function paintRow(row) {
 }
 
 // A little celebration next to a star count that just went up.
-const BURSTS = { crazy: ['⚡', '💥', '🔥'], beautiful: ['✨', '✦'], cute: ['💖', '🌸', '⭐'] }
+const BURSTS = { crazy: ['⚡', '💥', '🔥'], beautiful: ['✦', '✧'], cute: ['💖', '🌸', '⭐'] }
 
 function burst(anchor) {
   const icons = BURSTS[document.documentElement.dataset.style]

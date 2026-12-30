@@ -52,49 +52,61 @@
 [data-style="crazy"] .spark polyline { stroke-width: 3; }
 
 /* -------------------------------------------------------- beautiful --- */
+/* A printed gallery catalogue: ivory or midnight paper, one gold accent,
+   serif numerals and hairlines in place of boxes. */
 :root[data-style="beautiful"] {
-  --page: light-dark(#f7efe9, #070a1c); --surface: light-dark(#fffaf7, #141836); --ink: light-dark(#2a1c33, #f3efff);
-  --ink-2: light-dark(#544260, #c9c4e8); --muted: light-dark(#85728f, #9a95c0); --line: light-dark(rgba(122,74,140,.18), rgba(190,180,255,.18));
-  --grid: light-dark(#eadde8, #2b2f58); --accent: light-dark(#8a3fc0, #a78bfa); --on-accent: light-dark(#fff, #150d33);
-  --up: light-dark(#12684a, #5eead4); --down: light-dark(#b3304f, #fda4af); --star: light-dark(#c06a1b, #fcd68a);
+  --page: light-dark(#f5f1e8, #0d0f14); --surface: light-dark(#fffdf8, #151820); --ink: light-dark(#1d1a16, #f1ece0);
+  --ink-2: light-dark(#4d463c, #c4bdae); --muted: light-dark(#776d5e, #938c7e); --line: light-dark(#e2d9c6, #2b2e37);
+  --grid: light-dark(#e9e2d2, #262a33); --accent: light-dark(#80601f, #d9b978); --on-accent: light-dark(#fffdf8, #17130a);
+  --up: light-dark(#27633f, #8fcca2); --down: light-dark(#9d3529, #e59a8d); --star: var(--accent);
+  --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
 }
-[data-style="beautiful"] body { font-family: Optima, Candara, "Segoe UI", system-ui, sans-serif; background: var(--page); }
-[data-style="beautiful"] body::before, [data-style="beautiful"] body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; }
-[data-style="beautiful"] body::before {
-  inset: -25%;
-  background:
-    radial-gradient(closest-side at 28% 30%, light-dark(rgba(255,166,158,.6), rgba(124,58,237,.45)), transparent),
-    radial-gradient(closest-side at 72% 28%, light-dark(rgba(186,156,255,.55), rgba(14,165,180,.34)), transparent),
-    radial-gradient(closest-side at 55% 75%, light-dark(rgba(255,207,130,.55), rgba(219,39,119,.26)), transparent);
-  animation: aurora 18s ease-in-out infinite alternate;
+[data-style="beautiful"] body { background: var(--page); }
+[data-style="beautiful"] header { padding-top: 34px; padding-bottom: 22px; margin-bottom: 26px; border-bottom: 3px double var(--line); }
+[data-style="beautiful"] h1 { font: 400 36px/1 var(--serif); letter-spacing: .01em; }
+[data-style="beautiful"] h1 em { font-style: italic; color: var(--accent); }
+[data-style="beautiful"] h1 span { font-size: 22px; vertical-align: 6px; }
+[data-style="beautiful"] h2 { font: italic 400 21px/1.2 var(--serif); }
+[data-style="beautiful"] main > * { margin-bottom: 30px; }
+[data-style="beautiful"] .card { border: 0; border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 12px 32px -18px rgba(0,0,0,.25); }
+[data-style="beautiful"] .filters { padding: 20px 24px; }
+[data-style="beautiful"] label, [data-style="beautiful"] .field > span, [data-style="beautiful"] .stats small {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: .16em; color: var(--muted);
 }
-@keyframes aurora { to { transform: translate3d(7%, -5%, 0) rotate(12deg) scale(1.12); } }
-:root[data-style="beautiful"] body::after { /* night sky stars */
-  inset: 0; opacity: .7;
-  background-image:
-    radial-gradient(1.5px 1.5px at 20px 30px, light-dark(transparent, #fff), transparent),
-    radial-gradient(1px 1px at 120px 90px, light-dark(transparent, #cfd8ff), transparent),
-    radial-gradient(1px 1px at 70px 170px, light-dark(transparent, #fff), transparent);
-  background-size: 190px 210px, 250px 230px, 170px 260px;
+[data-style="beautiful"] .filters input, [data-style="beautiful"] .dropdown > button {
+  border-width: 0 0 1px; border-radius: 0; background: transparent; padding-left: 0; letter-spacing: normal; text-transform: none;
 }
-[data-style="beautiful"] :is(h1, h2, .stats b, .info a) { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
-[data-style="beautiful"] h1 { font-size: 30px; font-weight: 500; font-style: italic; }
-[data-style="beautiful"] h1 em { font-style: italic; background: linear-gradient(90deg, #e879a6, #8b5cf6, #22b8c9); background-clip: text; color: transparent; }
-[data-style="beautiful"] h2 { font-size: 16px; font-weight: 500; }
-[data-style="beautiful"] .card {
-  border-radius: 22px; background: color-mix(in srgb, var(--surface) 68%, transparent);
-  box-shadow: 0 10px 36px light-dark(rgba(122,74,140,.12), rgba(0,0,0,.35)), inset 0 1px 0 light-dark(#fff, rgba(255,255,255,.09));
+[data-style="beautiful"] .filters input:focus-visible, [data-style="beautiful"] .dropdown > button:focus-visible { outline: 0; border-color: var(--accent); box-shadow: 0 2px 0 var(--accent); }
+[data-style="beautiful"] .dropdown ul { border-radius: 2px; }
+[data-style="beautiful"] .dropdown li { border-radius: 0; }
+[data-style="beautiful"] section[aria-labelledby] { padding: 24px 28px; }
+[data-style="beautiful"] .tier { border: 0; border-radius: 0; padding: 6px 8px; }
+[data-style="beautiful"] .tier:hover, [data-style="beautiful"] .tier[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+[data-style="beautiful"] .track { height: 3px; border: 0; background: var(--grid); }
+[data-style="beautiful"] .track i { border-radius: 0; }
+[data-style="beautiful"] .tier b { font: 400 17px var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+[data-style="beautiful"] .stats { gap: 0; border-block: 1px solid var(--line); }
+[data-style="beautiful"] .stats .card { background: none; box-shadow: none; text-align: center; }
+[data-style="beautiful"] .stats .card + .card { border-left: 1px solid var(--line); }
+[data-style="beautiful"] .stats b { font: 400 36px/1.3 var(--serif); font-variant-numeric: lining-nums; }
+[data-style="beautiful"] .columns { gap: 30px; }
+/* One sheet for the whole ranking, ruled between entries. */
+[data-style="beautiful"] #list:not(:empty) { background: var(--surface); box-shadow: 0 12px 32px -18px rgba(0,0,0,.25); border-top: 2px solid var(--accent); }
+[data-style="beautiful"] .repo { margin: 0; padding: 20px 24px; background: transparent; box-shadow: none; border-radius: 0; border-bottom: 1px solid var(--line); }
+[data-style="beautiful"] .repo:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+[data-style="beautiful"] .rank { font: italic 400 26px var(--serif); color: var(--accent); text-align: center; }
+[data-style="beautiful"] .repo img { border-radius: 50%; }
+[data-style="beautiful"] .info a { font: 600 18px var(--serif); }
+[data-style="beautiful"] .score b { font: 400 23px var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+[data-style="beautiful"] .spark polyline { stroke-width: 1.5; }
+[data-style="beautiful"] aside .card { padding: 20px; border-top: 2px solid var(--accent); }
+[data-style="beautiful"] aside li { border-bottom: 1px solid var(--line); padding: 8px 0; }
+[data-style="beautiful"] .pager button { border-width: 0 0 1px; border-radius: 0; background: none; font: italic 17px var(--serif); }
+[data-style="beautiful"] .burst { color: var(--accent); }
+@media (max-width: 860px) {
+  [data-style="beautiful"] .stats .card:nth-child(3) { border-left: 0; }
+  [data-style="beautiful"] .repo { padding: 16px 14px; }
 }
-/* Frosted glass only on the few big panels: blurring every row would cost frames. */
-[data-style="beautiful"] :is(.filters, section[aria-labelledby], .stats .card) { backdrop-filter: blur(16px); }
-[data-style="beautiful"] .filters { position: relative; z-index: 5; }
-[data-style="beautiful"] :is(input, .dropdown button, .dropdown ul, .pager button) { border-radius: 14px; }
-[data-style="beautiful"] .stats b { font-size: 30px; font-weight: 500; }
-[data-style="beautiful"] .repo img { border-radius: 50%; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px color-mix(in srgb, var(--accent) 60%, transparent); }
-[data-style="beautiful"] .repo { transition: translate .25s, box-shadow .25s; }
-[data-style="beautiful"] .repo:hover { translate: 0 -3px; box-shadow: 0 16px 40px color-mix(in srgb, var(--accent) 26%, transparent); }
-[data-style="beautiful"] .track { border: 0; height: 9px; }
-[data-style="beautiful"] .track i { border-radius: 99px; background: linear-gradient(90deg, #e879a6, #8b5cf6, #38bdf8); }
 
 /* ------------------------------------------------------------- cute --- */
 :root[data-style="cute"] {
