@@ -123,7 +123,10 @@ function params() {
     const value = form.elements[key].value.trim()
     if (value) p.set(key, value)
   }
-  p.set('stars', `${form.elements.min.value || (form.elements.max.value ? '0' : '100')}..${form.elements.max.value}`)
+  let min = form.elements.min.value || (form.elements.max.value ? '0' : '100')
+  let max = form.elements.max.value
+  if (max && Number(min) > Number(max)) [min, max] = [max, min] // typed the wrong way round
+  p.set('stars', `${min}..${max}`)
   if (page > 1) p.set('page', page)
   return p
 }
