@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gh-star live</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <h1><span aria-hidden="true">★</span> gh-star <em>live</em></h1>
+    <p id="conn" class="pill" role="status">Connecting…</p>
+    <button id="pause" type="button">Pause</button>
+    <button id="theme" type="button">Theme</button>
+  </header>
+
+  <main>
+    <form id="filters" class="card filters" autocomplete="off">
+      <label>Name<input name="name" placeholder="agent, cli…" maxlength="60"></label>
+      <label>Language<input name="lang" placeholder="Any" list="langs" maxlength="40"></label>
+      <label>Pushed within<select name="time">
+        <option value="">Any time</option><option value="24h">24 hours</option><option value="7d">7 days</option>
+        <option value="30d">30 days</option><option value="1y">1 year</option>
+      </select></label>
+      <label>Sort by<select name="sort">
+        <option value="stars">Stars</option><option value="forks">Forks</option><option value="updated">Recently updated</option>
+      </select></label>
+      <label>Min stars<input name="min" type="number" min="0" placeholder="100"></label>
+      <label>Max stars<input name="max" type="number" min="0" placeholder="∞"></label>
+      <datalist id="langs">
+        <option>TypeScript</option><option>JavaScript</option><option>Python</option><option>Go</option><option>Rust</option>
+        <option>Java</option><option>C++</option><option>C#</option><option>Swift</option><option>Kotlin</option><option>PHP</option>
+      </datalist>
+    </form>
+
+    <section class="card" aria-labelledby="ranges-title">
+      <div class="head">
+        <h2 id="ranges-title">Repositories per star range</h2>
+        <small>Click a range · bar length is log scale</small>
+      </div>
+      <div id="tiers"></div>
+    </section>
+
+    <section class="stats">
+      <div class="card"><small>Matching repositories</small><b id="total">–</b></div>
+      <div class="card"><small>Stars gained while watching</small><b id="gained">0</b></div>
+      <div class="card"><small>Last checked</small><b id="checked">–</b></div>
+      <div class="card"><small>Search budget left</small><b id="budget">–</b></div>
+    </section>
+
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div class="columns">
+      <section aria-label="Repositories">
+        <ol id="list"></ol>
+        <p id="empty" class="empty">Fetching repositories…</p>
+        <nav class="pager">
+          <button id="prev" type="button">← Previous</button>
+          <span id="page">Page 1</span>
+          <button id="next" type="button">Next →</button>
+        </nav>
+      </section>
+      <aside>
+        <section class="card">
+          <h2>Top movers</h2>
+          <ul id="movers"><li class="muted">No star changes yet</li></ul>
+        </section>
+        <section class="card">
+          <h2>Live activity</h2>
+          <ul id="activity"><li class="muted">Waiting for changes…</li></ul>
+        </section>
+        <p class="muted" id="mode"></p>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

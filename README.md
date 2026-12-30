@@ -131,6 +131,22 @@ gh-star --stars ">50000" --format md --out /tmp/top.md
 
 `--format cli --out <file>` writes exactly what the terminal shows, without colours or hyperlinks.
 
+## Web dashboard
+
+A live view of the same search: star counts per range, a ranked repository list that updates in place, sparklines, top movers and an activity feed.
+
+```bash
+GITHUB_TOKEN=<your token> node web/server.mjs   # then open http://localhost:4173
+```
+
+- One server polls GitHub for all open tabs and pushes changes over Server-Sent Events. Identical views share the same requests, and hidden or paused tabs cost nothing.
+- Requests are paced by GitHub's rate-limit headers. The result list is re-checked about every 10 seconds, less often when many different views are open.
+- With a token, the star counts on screen are also re-checked one repository at a time, so with 25 rows each one is checked roughly every 20 seconds. Without a token you get slower list refresh only.
+- Only public repositories are searched. The server listens on `127.0.0.1`; `PORT` and `HOST` change that. It has no authentication, so do not expose it to an untrusted network.
+- Behind an HTTP proxy, run it with `NODE_USE_ENV_PROXY=1` (Node 22.21+ or 24+).
+
+Tests: `node --test`.
+
 ## Notes
 
 - Unauthenticated GitHub search allows 10 requests per minute; with `GITHUB_TOKEN` it is 30.

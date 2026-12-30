@@ -6,6 +6,7 @@
 import process from 'node:process'
 import { statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { buildQuery } from './lib/query.mjs'
 
 const API = 'https://api.github.com/search/repositories'
 
@@ -255,50 +256,6 @@ function parseArgs(argv) {
   return opts
 }
 
-function starsQualifier(input) {
-  const raw = input.trim()
-  let m
-  if ((m = /^(>=|<=|>|<)\s*(\d+)$/.exec(raw))) return `stars:${m[1]}${m[2]}`
-  if ((m = /^(\d*)\.\.(\d*)$/.exec(raw))) {
-    const [, lo, hi] = m
-    if (lo && hi) return `stars:${lo}..${hi}`
-    if (lo) return `stars:>=${lo}`
-    if (hi) return `stars:<=${hi}`
-  }
-  if (/^\d+$/.test(raw)) return `stars:>=${raw}`
-  fail(`Invalid --stars value: ${input} (100, >100, 100..500, 100..)`)
-}
-
-function timeQualifier(span) {
-  const raw = span.trim().toLowerCase()
-  const units = { h: 3600e3, d: 86400e3, w: 7 * 86400e3, m: 30 * 86400e3, y: 365 * 86400e3 }
-  let m
-  if ((m = /^(\d+)\s*([hdwmy])$/.exec(raw))) {
-    const date = new Date(Date.now() - Number(m[1]) * units[m[2]])
-    return date.toISOString().slice(0, 10)
-  }
-  if (/^\d+$/.test(raw)) {
-    return new Date(Date.now() - Number(raw) * units.d).toISOString().slice(0, 10)
-  }
-  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw
-  fail(`Invalid --time value: ${span} (12h, 7d, 2w, 6m, 1y, 2025-01-01)`)
-}
-
-function buildQuery(opts) {
-  const parts = []
-  const freeText = opts.query.join(' ')
-  if (freeText) parts.push(freeText)
-  // Without free text the name words can go to the server as `in:name`.
-  // With free text they stay local: the qualifier would also restrict the
-  // free-text terms, which is not what --name means.
-  if (!freeText && opts.name.length) parts.push(`in:name ${opts.name.join(' ')}`)
-  if (opts.stars) parts.push(starsQualifier(opts.stars))
-  if (opts.time) parts.push(`${opts.field}:>=${timeQualifier(opts.time)}`)
-  if (opts.lang) parts.push(/^[\w.+#-]+$/.test(opts.lang) ? `language:${opts.lang}` : `language:"${opts.lang}"`)
-  if (opts.topic) parts.push(`topic:${opts.topic}`)
-  return parts.join(' ')
-}
-
 function matchesName(repo, terms) {
   const name = repo.name.toLowerCase()
   return terms.every((t) => name.includes(t.toLowerCase()))
@@ -354,7 +311,12 @@ async function request(opts, q, page, perPage) {
 }
 
 async function search(opts) {
-  const q = buildQuery(opts)
+  let q
+  try {
+    q = buildQuery(opts)
+  } catch (err) {
+    fail(err.message)
+  }
   if (!q.trim()) fail('Give a query or a filter, e.g. --stars ">10000" or --name agent')
 
   // Name matching is done locally so it stays AND-combined with the free-text
