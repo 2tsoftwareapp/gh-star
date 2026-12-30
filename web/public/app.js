@@ -173,7 +173,9 @@ function connect() {
   source = null
   if (document.hidden) return
   connection('wait', 'Connecting…')
-  source = new EventSource(`/api/stream?${params()}`)
+  // The GitHub Pages build has no server and provides its own stream.
+  const Stream = window.GhStarStream ?? EventSource
+  source = new Stream(`api/stream?${params()}`)
   const on = (event, fn) => source.addEventListener(event, (e) => fn(JSON.parse(e.data)))
   source.onopen = () => connection('live', 'Live')
   source.onerror = () => connection('wait', 'Reconnecting…')
@@ -204,7 +206,12 @@ function onStatus(s) {
   setText($('budget'), s.remaining == null ? '–' : `${s.remaining} / ${s.limit}`)
   setText($('mode'), s.liveStars
     ? 'Star counts on screen are re-checked one by one, continuously.'
-    : 'Set GITHUB_TOKEN on the server for faster refresh and per-repo live stars.')
+    : window.GhStarStream
+      ? 'Add a GitHub token (key button, top right) for faster refresh and per-repo live stars.'
+      : 'Set GITHUB_TOKEN on the server for faster refresh and per-repo live stars.')
+  if (s.remaining === 0 && !rows.size) {
+    setText($('empty'), `GitHub's rate limit is used up. Loading again at ${new Date(s.reset).toLocaleTimeString()}.`)
+  }
   if (s.error) showError(`${s.error} — retrying automatically.`)
   else $('error').hidden = true
 }

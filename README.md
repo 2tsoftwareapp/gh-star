@@ -147,6 +147,14 @@ GITHUB_TOKEN=<your token> node web/server.mjs   # then open http://localhost:417
 
 Tests: `node --test`.
 
+### GitHub Pages
+
+The dashboard also runs without a server. Set **Settings → Pages → Source** to **GitHub Actions** once; every push to `main` then deploys it to `https://2tsoftwareapp.github.io/gh-star/`.
+
+On Pages each visitor's browser asks GitHub directly. Without a token that is 10 searches a minute per IP address and no per-repo live stars, so the range counts take about a minute to fill in. A visitor can add their own token with the key button; it is kept in that browser tab only. Never build a token into the site.
+
+Build it locally with `node scripts/build-pages.mjs` (output in `dist/`).
+
 ## Notes
 
 - Unauthenticated GitHub search allows 10 requests per minute; with `GITHUB_TOKEN` it is 30.

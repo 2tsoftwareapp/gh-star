@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createApp, parseFilters } from '../web/server.mjs'
+import { createApp } from '../web/server.mjs'
+import { parseFilters } from '../lib/engine.mjs'
 import { buildQuery } from '../lib/query.mjs'
 
 test('buildQuery combines filters', () => {
