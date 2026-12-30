@@ -24,7 +24,7 @@ let source = null
 let page = 1
 let checkedAt = 0
 const rows = new Map() // full_name -> row on screen
-const seen = new Map() // full_name -> { first, last, history } for this visit
+const seen = new Map() // full_name -> { url, first, last, history } for this visit
 
 // ----------------------------------------------------------- dropdowns ---
 
@@ -287,11 +287,11 @@ const age = (iso) => {
 
 const signed = (n) => (n > 0 ? `▲ +${nf.format(n)}` : n < 0 ? `▼ ${nf.format(n)}` : '')
 
-function track({ full_name, stars }) {
+function track({ full_name, url, stars }) {
   let s = seen.get(full_name)
-  if (!s) seen.set(full_name, (s = { first: stars, last: stars, history: [stars] }))
+  if (!s) seen.set(full_name, (s = { url, first: stars, last: stars, history: [stars] }))
   else if (s.last !== stars) {
-    logActivity(full_name, stars - s.last, stars)
+    logActivity(full_name, s.url, stars - s.last, stars)
     s.last = stars
     s.history.push(stars)
     if (s.history.length > 40) s.history.shift()
@@ -391,19 +391,41 @@ function paintSummary() {
   setText($('gained'), gained ? `+${nf.format(gained)}` : '0')
   if (!moved.length) return
   moved.sort((a, b) => b[1] - a[1])
-  $('movers').replaceChildren(...moved.slice(0, 5).map(([name, d]) => {
-    const li = el('li')
-    li.append(el('span', '', name), el('b', d < 0 ? 'down' : 'up', signed(d)))
+  // Rows are reused and only moved when the order changes, so a link is not
+  // swapped out from under the pointer in the middle of a click.
+  const list = $('movers')
+  const top = moved.slice(0, 5).map(([name, d], i) => {
+    let li = movers.get(name)
+    if (!li) movers.set(name, (li = changeItem(name, seen.get(name).url)))
+    const value = li.lastChild
+    setText(value, signed(d))
+    value.className = d < 0 ? 'down' : 'up'
+    if (list.children[i] !== li) list.insertBefore(li, list.children[i] ?? null)
     return li
-  }))
+  })
+  while (list.children.length > top.length) list.lastChild.remove()
 }
 
-function logActivity(name, change, stars) {
+const movers = new Map() // full_name -> list item
+
+function changeItem(name, url) {
+  const li = el('li')
+  const link = el('a', '', name)
+  link.href = safeUrl(url)
+  link.target = '_blank'
+  link.rel = 'noreferrer'
+  link.title = name
+  li.append(link, el('b'))
+  return li
+}
+
+function logActivity(name, url, change, stars) {
   const list = $('activity')
   list.querySelector('.muted')?.remove()
-  const li = el('li')
-  li.title = `${name} is now at ${nf.format(stars)} stars`
-  li.append(el('span', '', name), el('b', change < 0 ? 'down' : 'up', signed(change)))
+  const li = changeItem(name, url)
+  li.firstChild.title = `${name} is now at ${nf.format(stars)} stars`
+  li.lastChild.className = change < 0 ? 'down' : 'up'
+  li.lastChild.textContent = signed(change)
   list.prepend(li)
   while (list.children.length > 12) list.lastChild.remove()
 }
