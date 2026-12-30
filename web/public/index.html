@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gh-star live</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/themes.css">
+</head>
+<body>
+  <header>
+    <h1><span aria-hidden="true">★</span> gh-star <em>live</em></h1>
+    <p id="conn" class="pill" role="status">Connecting…</p>
+    <div class="looks" role="group" aria-label="Style">
+      <button type="button" data-look="classic">◆ <span>Classic</span></button>
+      <button type="button" data-look="crazy">⚡ <span>Crazy</span></button>
+      <button type="button" data-look="beautiful">✦ <span>Beautiful</span></button>
+      <button type="button" data-look="cute">🌸 <span>Cute</span></button>
+    </div>
+    <button id="theme" type="button" aria-label="Switch between day and night" title="Day / night">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <form id="filters" class="card filters" autocomplete="off">
+      <label>Name<input name="name" placeholder="agent, cli…" maxlength="60"></label>
+      <div class="field">
+        <span id="l-lang">Language</span>
+        <div class="dropdown">
+          <input name="lang" placeholder="Any" maxlength="40" role="combobox" aria-labelledby="l-lang" aria-controls="o-lang" aria-expanded="false" aria-autocomplete="list">
+          <ul id="o-lang" role="listbox" aria-labelledby="l-lang" hidden>
+            <li role="option" data-value="">Any language</li>
+            <li role="option" data-value="TypeScript">TypeScript</li>
+            <li role="option" data-value="JavaScript">JavaScript</li>
+            <li role="option" data-value="Python">Python</li>
+            <li role="option" data-value="Go">Go</li>
+            <li role="option" data-value="Rust">Rust</li>
+            <li role="option" data-value="Java">Java</li>
+            <li role="option" data-value="C++">C++</li>
+            <li role="option" data-value="C#">C#</li>
+            <li role="option" data-value="Swift">Swift</li>
+            <li role="option" data-value="Kotlin">Kotlin</li>
+            <li role="option" data-value="PHP">PHP</li>
+          </ul>
+        </div>
+      </div>
+      <div class="field">
+        <span id="l-time">Pushed within</span>
+        <div class="dropdown">
+          <input type="hidden" name="time">
+          <button type="button" role="combobox" aria-labelledby="l-time" aria-controls="o-time" aria-expanded="false"></button>
+          <ul id="o-time" role="listbox" aria-labelledby="l-time" hidden>
+            <li role="option" data-value="">Any time</li>
+            <li role="option" data-value="24h">24 hours</li>
+            <li role="option" data-value="7d">7 days</li>
+            <li role="option" data-value="30d">30 days</li>
+            <li role="option" data-value="1y">1 year</li>
+          </ul>
+        </div>
+      </div>
+      <div class="field">
+        <span id="l-sort">Sort by</span>
+        <div class="dropdown">
+          <input type="hidden" name="sort">
+          <button type="button" role="combobox" aria-labelledby="l-sort" aria-controls="o-sort" aria-expanded="false"></button>
+          <ul id="o-sort" role="listbox" aria-labelledby="l-sort" hidden>
+            <li role="option" data-value="stars">Stars</li>
+            <li role="option" data-value="forks">Forks</li>
+            <li role="option" data-value="updated">Recently updated</li>
+          </ul>
+        </div>
+      </div>
+      <label>Min stars<input name="min" inputmode="numeric" maxlength="9" placeholder="100"></label>
+      <label>Max stars<input name="max" inputmode="numeric" maxlength="9" placeholder="∞"></label>
+    </form>
+
+    <section class="card" aria-labelledby="ranges-title">
+      <div class="head">
+        <h2 id="ranges-title">Repositories per star range</h2>
+        <small>Click a range · bar length is log scale</small>
+      </div>
+      <div id="tiers"></div>
+    </section>
+
+    <section class="stats">
+      <div class="card"><small>Matching repositories</small><b id="total">–</b></div>
+      <div class="card"><small>Stars gained while watching</small><b id="gained">0</b></div>
+      <div class="card"><small>Last checked</small><b id="checked">–</b></div>
+      <div class="card"><small>Search budget left</small><b id="budget">–</b></div>
+    </section>
+
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div class="columns">
+      <section aria-label="Repositories">
+        <ol id="list"></ol>
+        <p id="empty" class="empty">Fetching repositories…</p>
+        <nav class="pager">
+          <button id="prev" type="button">← Previous</button>
+          <span id="page">Page 1</span>
+          <button id="next" type="button">Next →</button>
+        </nav>
+      </section>
+      <aside>
+        <section class="card">
+          <h2>Top movers</h2>
+          <ul id="movers"><li class="muted">No star changes yet</li></ul>
+        </section>
+        <section class="card">
+          <h2>Live activity</h2>
+          <ul id="activity"><li class="muted">Waiting for changes…</li></ul>
+        </section>
+        <p class="muted" id="mode"></p>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
