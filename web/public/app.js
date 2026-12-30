@@ -26,6 +26,87 @@ let checkedAt = 0
 const rows = new Map() // full_name -> row on screen
 const seen = new Map() // full_name -> { first, last, history } for this visit
 
+// ----------------------------------------------------------- dropdowns ---
+
+// Replaces the browser's own <select> and suggestion list. The named input
+// inside still holds the value, so the rest of the form reads it as usual.
+const dropdowns = [...document.querySelectorAll('.dropdown')].map((root) => {
+  const input = root.querySelector('input')
+  const trigger = root.querySelector('[role="combobox"]')
+  const list = root.querySelector('[role="listbox"]')
+  const options = [...list.children]
+  const typed = trigger === input // free text with suggestions
+  let active = null
+  options.forEach((o, i) => (o.id = `${list.id}-${i}`))
+
+  const visible = () => options.filter((o) => !o.hidden)
+  const highlight = (option) => {
+    active?.classList.remove('active')
+    active = option ?? null
+    active?.classList.add('active')
+    active?.scrollIntoView({ block: 'nearest' })
+    if (active) trigger.setAttribute('aria-activedescendant', active.id)
+    else trigger.removeAttribute('aria-activedescendant')
+  }
+  const sync = () => {
+    options.forEach((o) => o.setAttribute('aria-selected', String(o.dataset.value === input.value)))
+    if (typed) return
+    const selected = options.find((o) => o.dataset.value === input.value) ?? options[0]
+    setText(trigger, selected.textContent)
+  }
+  const close = () => {
+    list.hidden = true
+    trigger.setAttribute('aria-expanded', 'false')
+    highlight(null)
+  }
+  const open = (query = '') => {
+    options.forEach((o) => (o.hidden = !o.textContent.toLowerCase().includes(query.toLowerCase())))
+    list.hidden = visible().length === 0
+    trigger.setAttribute('aria-expanded', String(!list.hidden))
+    sync()
+    highlight(typed && query ? null : visible().find((o) => o.dataset.value === input.value))
+  }
+  const choose = (option) => {
+    const changed = input.value !== option.dataset.value
+    input.value = option.dataset.value
+    sync()
+    close()
+    if (changed) input.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+
+  trigger.addEventListener('click', () => (list.hidden || typed ? open() : close()))
+  if (typed) input.addEventListener('input', (e) => (e.isTrusted ? open(input.value) : null))
+  trigger.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      if (list.hidden) open()
+      const items = visible()
+      const step = e.key === 'ArrowDown' ? 1 : -1
+      const at = items.indexOf(active)
+      highlight(items[at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length])
+    } else if (e.key === 'Enter' || (e.key === ' ' && !typed)) {
+      e.preventDefault()
+      if (list.hidden) open()
+      else if (active) choose(active)
+      else close()
+    } else if (e.key === 'Escape' || e.key === 'Tab') close()
+  })
+  // Keep focus on the trigger while the pointer is in the list.
+  list.addEventListener('mousedown', (e) => e.preventDefault())
+  list.addEventListener('click', (e) => {
+    const option = e.target.closest('[role="option"]')
+    if (option) choose(option)
+  })
+  root.addEventListener('focusout', (e) => {
+    if (!root.contains(e.relatedTarget)) close()
+  })
+  // Safari does not focus buttons on click, so focusout alone is not enough.
+  document.addEventListener('pointerdown', (e) => {
+    if (!root.contains(e.target)) close()
+  })
+  return { sync }
+})
+
 // ------------------------------------------------------------- filters ---
 
 function readHash() {
@@ -50,6 +131,7 @@ function params() {
 
 function apply() {
   history.replaceState(null, '', `#${params()}`)
+  dropdowns.forEach((d) => d.sync())
   rows.clear()
   $('list').replaceChildren()
   $('empty').hidden = false
@@ -64,7 +146,8 @@ function apply() {
 }
 
 let debounce
-form.addEventListener('input', () => {
+form.addEventListener('input', (e) => {
+  if (e.target.inputMode === 'numeric') e.target.value = e.target.value.replace(/\D/g, '')
   clearTimeout(debounce)
   debounce = setTimeout(() => {
     page = 1
